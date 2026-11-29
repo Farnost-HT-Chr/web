@@ -109,8 +109,13 @@ try {
 const currentYear = new Date().getFullYear().toString();
 const allYears = Object.keys(pdfsByYear);
 const currentYearData = pdfsByYear[currentYear] || [];
+const currentYearNumber = Number(currentYear);
+const futureYears = allYears.filter(year => {
+  const yearNumber = Number(year);
+  return Number.isInteger(yearNumber) && yearNumber > currentYearNumber;
+});
 // Obrácení pořadí let - od nejstaršího k aktuálnímu
-const otherYears = allYears.filter(year => year !== currentYear).reverse();
+const otherYears = allYears.filter(year => year !== currentYear && !futureYears.includes(year)).reverse();
 ---
 
 <Layout 
@@ -133,6 +138,38 @@ const otherYears = allYears.filter(year => year !== currentYear).reverse();
           ) : (
             <>
               <div class="files-by-year">
+                {futureYears.map((year) => (
+                  <div class="year-group" data-year={year}>
+                    <h4 class="year-header">{year}</h4>
+                    <div class="files-grid">
+                      {pdfsByYear[year].map(({fileName, filePath}) => {
+                        const displayName = fileName
+                          .replace('.pdf', '')
+                          .replace(/^\d{4}-\d{2}-\d{2}[-_]?/, '')
+                          .replace(/[-_]/g, ' ')
+                          .trim();
+
+                        return (
+                          <div class="file-item-wrapper">
+                            <a
+                              href={`/liturgical_texts/${filePath}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="file-item clickable"
+                              aria-label={`Zobrazit ${displayName}`}
+                            >
+                              <div class="file-info">
+                                <span class="file-icon">📄</span>
+                                <span class="file-name">{displayName}</span>
+                              </div>
+                            </a>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+
                 <!-- Aktuální rok - vždy viditelný -->
                 {currentYearData.length > 0 ? (
                   <div class="year-group" data-year={currentYear}>
@@ -144,7 +181,7 @@ const otherYears = allYears.filter(year => year !== currentYear).reverse();
                           .replace(/^\d{4}-\d{2}-\d{2}[-_]?/, '')
                           .replace(/[-_]/g, ' ')
                           .trim();
-                        
+
                         return (
                           <a 
                             href={`/liturgical_texts/${filePath}`} 
@@ -162,7 +199,7 @@ const otherYears = allYears.filter(year => year !== currentYear).reverse();
                       })}
                     </div>
                   </div>
-                ) : allYears.length > 0 && (
+                ) : allYears.length > 0 && !futureYears.includes(allYears[0]) && (
                   <div class="year-group" data-year={allYears[0]}>
                     <h4 class="year-header">{allYears[0]}</h4>
                     <div class="files-grid">
@@ -172,12 +209,12 @@ const otherYears = allYears.filter(year => year !== currentYear).reverse();
                           .replace(/^\d{4}-\d{2}-\d{2}[-_]?/, '')
                           .replace(/[-_]/g, ' ')
                           .trim();
-                        
+
                         return (
                           <div class="file-item-wrapper">
-                            <a 
-                              href={`/liturgical_texts/${filePath}`} 
-                              target="_blank" 
+                            <a
+                              href={`/liturgical_texts/${filePath}`}
+                              target="_blank"
                               rel="noopener noreferrer"
                               class="file-item clickable"
                               aria-label={`Zobrazit ${displayName}`}
